@@ -5,6 +5,26 @@ import { cn } from "@/lib/utils";
 import { User, Bot, Loader2 } from "lucide-react";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 
+function getToolLabel(toolName: string, args?: Record<string, unknown>): string {
+  const command = args?.command as string | undefined;
+  const path = args?.path as string | undefined;
+
+  if (toolName === "str_replace_editor") {
+    if (!command) return "Writing file";
+    if (command === "create") return path ? `Creating ${path}` : "Creating file";
+    if (command === "str_replace" || command === "insert") return path ? `Editing ${path}` : "Editing file";
+    if (command === "view") return path ? `Reading ${path}` : "Reading file";
+    if (command === "undo_edit") return "Undoing edit";
+  }
+
+  if (toolName === "file_manager") {
+    if (command === "rename") return path ? `Renaming ${path}` : "Renaming file";
+    if (command === "delete") return path ? `Deleting ${path}` : "Deleting file";
+  }
+
+  return toolName;
+}
+
 interface MessageListProps {
   messages: Message[];
   isLoading?: boolean;
@@ -81,12 +101,12 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
                                 {tool.state === "result" && tool.result ? (
                                   <>
                                     <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                                    <span className="text-neutral-700">{tool.toolName}</span>
+                                    <span className="text-neutral-700">{getToolLabel(tool.toolName, tool.args as Record<string, unknown>)}</span>
                                   </>
                                 ) : (
                                   <>
                                     <Loader2 className="w-3 h-3 animate-spin text-blue-600" />
-                                    <span className="text-neutral-700">{tool.toolName}</span>
+                                    <span className="text-neutral-700">{getToolLabel(tool.toolName, tool.args as Record<string, unknown>)}</span>
                                   </>
                                 )}
                               </div>
