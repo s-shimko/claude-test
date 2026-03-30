@@ -15,6 +15,23 @@ export function PreviewFrame() {
   const [entryPoint, setEntryPoint] = useState<string>("/App.jsx");
   const [isFirstLoad, setIsFirstLoad] = useState(true);
 
+  // When the user interacts with content inside the preview iframe, the iframe
+  // document gains focus. Subsequent clicks on parent-document UI elements (like
+  // the Preview/Code tab buttons) need the parent window to have focus first.
+  // Without this fix, the first click after iframe interaction only transfers
+  // focus back — it doesn't register on the button — making toggles feel broken.
+  useEffect(() => {
+    const handleDocumentMouseDown = (e: MouseEvent) => {
+      const iframe = iframeRef.current;
+      if (iframe && e.target !== iframe) {
+        iframe.blur();
+      }
+    };
+    document.addEventListener("mousedown", handleDocumentMouseDown, true);
+    return () =>
+      document.removeEventListener("mousedown", handleDocumentMouseDown, true);
+  }, []);
+
   useEffect(() => {
     const updatePreview = () => {
       try {
