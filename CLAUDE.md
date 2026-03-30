@@ -68,3 +68,7 @@ Two React contexts in `src/lib/contexts/`:
 ## Code Style
 
 Use comments sparingly. Only comment complex code.
+
+## Best practices
+
+
